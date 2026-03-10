@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement()) // 用户ID，自增整数
+  email     String   @unique // 邮箱，必须唯一
+  password  String // 密码 (加密后的哈希值)
+  name      String? // 昵称
+  createdAt DateTime @default(now()) // 创建时间，默认为当前时间
+  updatedAt DateTime @updatedAt // 更新时间，每次更新自动变
+  tasks     Task[] // 关系字段：一个用户拥有多个任务
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String // 任务标题
+  description String? // 任务描述
+  isDone      Boolean  @default(false) // 是否完成，默认为 false
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      Int // 外键：存 User 的 id
+  user        User     @relation(fields: [userId], references: [id]) // 关系字段：任务属于哪个用户
+}
